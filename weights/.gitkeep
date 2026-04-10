@@ -1,0 +1,8 @@
+# Place your model files here
+# Supported formats: .keras, .h5, .pth, .pt
+#
+# Download example:
+# wget -O weights/fruit_fresh_rotten_model.keras <model-url>
+#
+# The model will be mounted into the Docker container
+# and loaded by the AI engine at runtime.

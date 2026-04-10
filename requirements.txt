@@ -1,0 +1,7 @@
+Django>=5.0,<6.0
+djangorestframework>=3.14,<4.0
+Pillow>=11.0
+numpy>=1.26
+psycopg2-binary>=2.9
+django-redis>=5.4
+gunicorn>=21.0

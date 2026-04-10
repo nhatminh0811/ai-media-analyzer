@@ -1,0 +1,85 @@
+{% extends 'media_app/base.html' %}
+
+{% block title %}Gallery - AI Media Analyzer{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2>Upload History</h2>
+    <p class="text-muted">Browse all your uploaded images and analysis results</p>
+</div>
+
+{% if page_obj %}
+<div class="row">
+    {% for upload in page_obj %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="row g-0">
+                <div class="col-4">
+                    <img src="{{ upload.file.url }}" class="img-fluid rounded-start h-100" style="object-fit: cover;" alt="{{ upload.filename }}">
+                </div>
+                <div class="col-8">
+                    <div class="card-body">
+                        <h6 class="card-title text-truncate">{{ upload.filename }}</h6>
+                        <p class="card-text small text-muted mb-1">
+                            {{ upload.upload_timestamp|date:"M d, Y H:i" }}
+                        </p>
+                        <span class="status-badge status-{{ upload.status }}">{{ upload.get_status_display }}</span>
+                        
+                        {% if upload.result %}
+                        <p class="card-text small mt-2 mb-0">
+                            {% if upload.result.predicted_class == 'fresh' %}
+                            <span class="result-fresh">Fresh</span>
+                            {% else %}
+                            <span class="result-rotten">Rotten</span>
+                            {% endif %}
+                            ({{ upload.result.confidence|floatformat:0 }}%)
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <a href="{% url 'detail' upload.id %}" class="btn btn-sm btn-outline-primary">View Details</a>
+                <a href="{% url 'delete' upload.id %}" class="btn btn-sm btn-outline-danger">Delete</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav>
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">Previous</span></li>
+        {% endif %}
+        
+        {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+        <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+        {% endif %}
+        {% endfor %}
+        
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+        </li>
+        {% else %}
+        <li class="page-item disabled"><span class="page-link">Next</span></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="text-center py-5">
+    <p class="text-muted">No uploads yet. <a href="{% url 'upload' %}">Upload your first image</a></p>
+</div>
+{% endif %}
+{% endblock %}

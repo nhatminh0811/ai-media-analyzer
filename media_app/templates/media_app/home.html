@@ -1,0 +1,159 @@
+{% extends 'media_app/base.html' %}
+
+{% block title %}Home - AI Media Analyzer{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="text-center mb-5">
+            <h1 class="display-4 fw-bold">AI Media Analyzer</h1>
+            <p class="lead text-muted">Upload an image and get instant AI-powered analysis</p>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-5">
+                <div class="upload-zone" id="uploadZone">
+                    <div class="mb-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="text-secondary" viewBox="0 0 16 16">
+                            <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                            <path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/>
+                        </svg>
+                    </div>
+                    <h4>Drag & Drop your image here</h4>
+                    <p class="text-muted">or click to browse</p>
+                    <p class="small text-muted mb-0">Supported: JPG, JPEG, PNG (max 10MB)</p>
+                    
+                    <form id="uploadForm" method="post" enctype="multipart/form-data" action="{% url 'upload' %}">
+                        {% csrf_token %}
+                        <input type="file" id="fileInput" name="file" accept=".jpg,.jpeg,.png" style="display: none;">
+                    </form>
+                </div>
+
+                <div id="previewContainer" class="mt-4" style="display: none;">
+                    <div class="card bg-light">
+                        <div class="card-body d-flex align-items-center gap-3">
+                            <img id="previewImage" class="thumbnail" src="" alt="Preview">
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1" id="fileName"></h6>
+                                <p class="text-muted small mb-0" id="fileSize"></p>
+                            </div>
+                            <button type="button" class="btn btn-danger" id="removeBtn">Remove</button>
+                            <button type="button" class="btn btn-primary" id="submitBtn">Analyze</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 text-center">
+            <a href="{% url 'gallery' %}" class="btn btn-outline-secondary">
+                View Previous Uploads
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="progress-overlay" id="progressOverlay">
+    <div class="text-center text-white">
+        <div class="spinner-border mb-3" role="status" style="width: 3rem; height: 3rem;"></div>
+        <h4>Analyzing...</h4>
+        <p class="mb-0">Please wait while AI processes your image</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const uploadZone = document.getElementById('uploadZone');
+const fileInput = document.getElementById('fileInput');
+const uploadForm = document.getElementById('uploadForm');
+const previewContainer = document.getElementById('previewContainer');
+const previewImage = document.getElementById('previewImage');
+const fileName = document.getElementById('fileName');
+const fileSize = document.getElementById('fileSize');
+const removeBtn = document.getElementById('removeBtn');
+const submitBtn = document.getElementById('submitBtn');
+const progressOverlay = document.getElementById('progressOverlay');
+
+uploadZone.addEventListener('click', () => fileInput.click());
+
+uploadZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadZone.classList.add('dragover');
+});
+
+uploadZone.addEventListener('dragleave', () => {
+    uploadZone.classList.remove('dragover');
+});
+
+uploadZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadZone.classList.remove('dragover');
+    const files = e.dataTransfer.files;
+    if (files.length) handleFile(files[0]);
+});
+
+fileInput.addEventListener('change', () => {
+    if (fileInput.files.length) handleFile(fileInput.files[0]);
+});
+
+function handleFile(file) {
+    const validTypes = ['image/jpeg', 'image/png'];
+    if (!validTypes.includes(file.type)) {
+        alert('Please select a JPG or PNG image');
+        return;
+    }
+    
+    if (file.size > 10 * 1024 * 1024) {
+        alert('File size must be less than 10MB');
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        previewImage.src = e.target.result;
+        fileName.textContent = file.name;
+        fileSize.textContent = (file.size / 1024).toFixed(1) + ' KB';
+        uploadZone.style.display = 'none';
+        previewContainer.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+}
+
+removeBtn.addEventListener('click', () => {
+    fileInput.value = '';
+    previewContainer.style.display = 'none';
+    uploadZone.style.display = 'block';
+});
+
+submitBtn.addEventListener('click', () => {
+    if (!fileInput.files.length) return;
+    progressOverlay.classList.add('active');
+    const formData = new FormData(uploadForm);
+    fetch('{% url "upload" %}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}'
+        }
+    })
+    .then(response => {
+        if (response.redirected) {
+            window.location.href = response.url;
+        } else {
+            return response.json();
+        }
+    })
+    .then(data => {
+        if (data && data.error) {
+            alert(data.error);
+            progressOverlay.classList.remove('active');
+        }
+    })
+    .catch(err => {
+        alert('Upload failed');
+        progressOverlay.classList.remove('active');
+    });
+});
+</script>
+{% endblock %}

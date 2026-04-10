@@ -1,0 +1,83 @@
+{% extends 'media_app/base.html' %}
+
+{% block title %}Analysis Result - AI Media Analyzer{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'gallery' %}" class="btn btn-outline-secondary">&larr; Back to Gallery</a>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Uploaded Image</h5>
+            </div>
+            <div class="card-body">
+                <img src="{{ upload.file.url }}" class="img-fluid rounded" alt="{{ upload.filename }}">
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6 mb-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Analysis Result</h5>
+            </div>
+            <div class="card-body">
+                {% if result %}
+                <div class="text-center mb-4">
+                    {% if result.predicted_class == 'fresh' %}
+                    <h2 class="result-fresh mb-3">Fresh</h2>
+                    {% else %}
+                    <h2 class="result-rotten mb-3">Rotten</h2>
+                    {% endif %}
+                    <p class="text-muted mb-0">Confidence: {{ result.confidence|floatformat:1 }}%</p>
+                </div>
+                
+                <h6>All Predictions</h6>
+                <div class="progress mb-3" style="height: 25px;">
+                    {% for class, prob in result.all_predictions.items %}
+                    <div class="progress-bar {% if class == 'fresh' %}bg-success{% else %}bg-danger{% endif %}" 
+                         role="progressbar" 
+                         style="width: {{ prob|floatformat:1 }}%">
+                        {{ class }}: {{ prob|floatformat:1 }}%
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">No analysis result available</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">File Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm mb-0">
+                    <tr><td><strong>Filename:</strong></td><td>{{ upload.filename }}</td></tr>
+                    <tr><td><strong>File Size:</strong></td><td>{{ upload.file_size|filesizeformat }}</td></tr>
+                    <tr><td><strong>Dimensions:</strong></td><td>{{ upload.width }} x {{ upload.height }}</td></tr>
+                    <tr><td><strong>Status:</strong></td><td><span class="status-badge status-{{ upload.status }}">{{ upload.get_status_display }}</span></td></tr>
+                    <tr><td><strong>Uploaded:</strong></td><td>{{ upload.upload_timestamp }}</td></tr>
+                    {% if upload.processed_timestamp %}
+                    <tr><td><strong>Processed:</strong></td><td>{{ upload.processed_timestamp }}</td></tr>
+                    {% endif %}
+                    {% if upload.processing_time %}
+                    <tr><td><strong>Processing Time:</strong></td><td>{{ upload.processing_time|floatformat:2 }}s</td></tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-body">
+                <a href="{% url 'delete' upload.id %}" class="btn btn-danger">Delete</a>
+                <a href="{% url 'gallery' %}" class="btn btn-secondary">View Gallery</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
