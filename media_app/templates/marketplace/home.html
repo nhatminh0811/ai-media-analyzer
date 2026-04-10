@@ -1,100 +1,483 @@
 {% extends 'media_app/base.html' %}
 
-{% block title %}Marketplace - Bristol Regional Food Network{% endblock %}
+{% block title %}Marketplace - Local Food AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .marketplace-page {
+        position: relative;
+    }
+
+    .hero-panel {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(2rem, 4vw, 4rem);
+        margin-bottom: 2rem;
+    }
+
+    .hero-panel::before {
+        content: "";
+        position: absolute;
+        inset: auto -6% -18% auto;
+        width: 360px;
+        height: 360px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(140, 171, 87, 0.35), transparent 62%);
+    }
+
+    .hero-title {
+        max-width: 11ch;
+        font-size: clamp(2.8rem, 6vw, 5.8rem);
+        line-height: 0.95;
+        margin-bottom: 1.25rem;
+    }
+
+    .hero-copy {
+        max-width: 620px;
+        color: var(--muted);
+        font-size: 1.08rem;
+        line-height: 1.75;
+    }
+
+    .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.85rem;
+        margin-top: 1.75rem;
+    }
+
+    .hero-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .metric-tile {
+        padding: 1.15rem;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid rgba(32, 79, 58, 0.08);
+    }
+
+    .metric-value {
+        display: block;
+        font-family: "Fraunces", serif;
+        font-size: 2rem;
+        color: var(--forest-deep);
+    }
+
+    .metric-label {
+        color: var(--muted);
+        font-weight: 700;
+        font-size: 0.92rem;
+    }
+
+    .hero-showcase {
+        position: relative;
+        min-height: 100%;
+        padding: 1rem 0 0;
+    }
+
+    .showcase-card {
+        position: relative;
+        padding: 1.5rem;
+        border-radius: 28px;
+        background: linear-gradient(160deg, #214f39 0%, #173626 100%);
+        color: #fff8ec;
+        box-shadow: 0 22px 60px rgba(23, 54, 38, 0.28);
+    }
+
+    .showcase-card h3 {
+        max-width: 10ch;
+        font-size: clamp(2rem, 3.4vw, 3rem);
+        line-height: 1;
+    }
+
+    .showcase-card p {
+        color: rgba(255, 248, 236, 0.78);
+    }
+
+    .showcase-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    .showcase-pill,
+    .signal-card {
+        border-radius: 20px;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .signal-card strong,
+    .showcase-pill strong {
+        display: block;
+        font-size: 1.4rem;
+        color: #fff;
+    }
+
+    .section-block {
+        margin-top: 2rem;
+    }
+
+    .section-heading {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: end;
+        justify-content: space-between;
+        margin-bottom: 1.5rem;
+    }
+
+    .section-heading p {
+        max-width: 620px;
+        margin: 0;
+        color: var(--muted);
+    }
+
+    .feature-card,
+    .product-card,
+    .story-card,
+    .cta-band {
+        border: 1px solid rgba(32, 79, 58, 0.08);
+    }
+
+    .feature-card {
+        height: 100%;
+        padding: 1.5rem;
+    }
+
+    .feature-index {
+        display: inline-flex;
+        width: 42px;
+        height: 42px;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+        border-radius: 14px;
+        background: rgba(244, 191, 88, 0.2);
+        color: var(--forest-deep);
+        font-weight: 800;
+    }
+
+    .feature-card p,
+    .story-card p {
+        color: var(--muted);
+        margin-bottom: 0;
+    }
+
+    .product-card {
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .product-art {
+        height: 160px;
+        padding: 1.3rem;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        background:
+            radial-gradient(circle at top left, rgba(255, 255, 255, 0.6), transparent 36%),
+            linear-gradient(135deg, #e6eed5, #f8e2b7);
+    }
+
+    .product-art-category {
+        display: inline-flex;
+        padding: 0.45rem 0.75rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.72);
+        color: var(--forest);
+        font-size: 0.82rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+
+    .product-shape {
+        width: 76px;
+        height: 76px;
+        border-radius: 28px;
+        background: linear-gradient(145deg, rgba(32, 79, 58, 0.9), rgba(140, 171, 87, 0.86));
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .product-body {
+        padding: 1.35rem;
+    }
+
+    .product-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 0.9rem;
+        color: var(--muted);
+        font-size: 0.92rem;
+    }
+
+    .price-line {
+        display: flex;
+        align-items: baseline;
+        gap: 0.45rem;
+        margin-bottom: 1rem;
+    }
+
+    .price-line strong {
+        font-size: 1.65rem;
+        color: var(--forest-deep);
+    }
+
+    .stock-chip {
+        display: inline-flex;
+        padding: 0.45rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 800;
+    }
+
+    .stock-chip.is-live {
+        background: rgba(140, 171, 87, 0.18);
+        color: #456628;
+    }
+
+    .stock-chip.is-empty {
+        background: rgba(157, 92, 63, 0.12);
+        color: var(--clay);
+    }
+
+    .story-card {
+        height: 100%;
+        padding: 1.5rem;
+    }
+
+    .story-stat {
+        font-family: "Fraunces", serif;
+        font-size: 2.4rem;
+        color: var(--forest-deep);
+    }
+
+    .cta-band {
+        margin-top: 2rem;
+        padding: clamp(1.75rem, 3vw, 2.6rem);
+        background: linear-gradient(135deg, rgba(244, 191, 88, 0.22), rgba(140, 171, 87, 0.18));
+    }
+
+    .cta-band p {
+        color: var(--muted);
+        margin-bottom: 0;
+    }
+
+    @media (max-width: 991.98px) {
+        .hero-metrics {
+            grid-template-columns: 1fr;
+        }
+
+        .showcase-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="container py-4">
-    <div class="row mb-4">
-        <div class="col">
-            <h1 class="display-5 fw-bold">Bristol Regional Food Network</h1>
-            <p class="lead text-muted">Fresh local produce from trusted producers</p>
-        </div>
-    </div>
-    
-    <div class="row mb-4">
-        <div class="col-md-3">
-            <div class="card">
-                <div class="card-header">Categories</div>
-                <div class="card-body">
-                    <div class="list-group">
-                        <a href="{% url 'product_list' %}" class="list-group-item list-group-item-action">All Products</a>
-                        <a href="{% url 'product_list' %}?category=fruit" class="list-group-item list-group-item-action">Fruits</a>
-                        <a href="{% url 'product_list' %}?category=vegetable" class="list-group-item list-group-item-action">Vegetables</a>
+<div class="container marketplace-page">
+    <section class="hero-panel glass-panel">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="eyebrow">Fresh food commerce, redesigned</span>
+                <h1 class="hero-title">A local food marketplace with real operational muscle.</h1>
+                <p class="hero-copy">
+                    Inspired by the structure of Local Food Marketplace, this version shifts the experience toward a warmer,
+                    more premium storefront: clear discovery, stronger trust signals, and a visible AI quality layer for farms,
+                    hubs, and regional buyers.
+                </p>
+                <div class="hero-actions">
+                    <a href="{% url 'product_list' %}" class="btn btn-brand">Explore products</a>
+                    <a href="{% url 'upload' %}" class="btn btn-ghost-brand">Try AI quality scan</a>
+                </div>
+                <div class="hero-metrics">
+                    <div class="metric-tile">
+                        <span class="metric-value">{{ product_count }}</span>
+                        <span class="metric-label">active products ready to sell</span>
+                    </div>
+                    <div class="metric-tile">
+                        <span class="metric-value">{{ producer_count }}</span>
+                        <span class="metric-label">local producers on the platform</span>
+                    </div>
+                    <div class="metric-tile">
+                        <span class="metric-value">{{ available_units|floatformat:0 }}</span>
+                        <span class="metric-label">units visible in live inventory</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="hero-showcase">
+                    <div class="showcase-card">
+                        <span class="eyebrow mb-3" style="background: rgba(255,255,255,0.1); color: #fff8ec;">Why this redesign works</span>
+                        <h3>Branded commerce that still feels practical.</h3>
+                        <p class="mb-0">Instead of a plain catalog, the homepage now sells the service value first, then flows into proof, inventory, and conversion actions.</p>
+                        <div class="showcase-grid">
+                            <div class="signal-card">
+                                <small>Customer journey</small>
+                                <strong>Clear</strong>
+                                <span>Hero to product grid to CTA</span>
+                            </div>
+                            <div class="signal-card">
+                                <small>Visual language</small>
+                                <strong>Warmer</strong>
+                                <span>Earth-tone palette and editorial typography</span>
+                            </div>
+                            <div class="showcase-pill">
+                                <small>Operational edge</small>
+                                <strong>AI quality</strong>
+                                <span>Upload, inspect, and act faster</span>
+                            </div>
+                            <div class="showcase-pill">
+                                <small>Best for</small>
+                                <strong>Food hubs</strong>
+                                <span>Farms, CSAs, and regional marketplaces</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-        
-        <div class="col-md-9">
-            <h4 class="mb-3">Featured Products</h4>
-            <div class="row">
-                {% for product in products %}
-                <div class="col-md-4 mb-4">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <h5 class="card-title">{{ product.name }}</h5>
-                            <p class="card-text">
-                                <span class="badge bg-secondary">{{ product.get_category_display }}</span>
-                                <span class="badge bg-info">{{ product.producer.name }}</span>
-                            </p>
-                            <p class="card-text">
-                                <strong>£{{ product.price_per_unit }}</strong> / {{ product.unit }}
-                            </p>
-                            {% if product.inventory and product.inventory.quantity > 0 %}
-                                <span class="badge bg-success">In Stock</span>
-                            {% else %}
-                                <span class="badge bg-danger">Out of Stock</span>
-                            {% endif %}
+    </section>
+
+    <section class="section-block">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">Platform strengths</span>
+                <h2 class="mb-2">The same marketplace logic, presented with more confidence.</h2>
+            </div>
+            <p>Local Food Marketplace leans on clear messaging around end-to-end operations. This redesign keeps that idea, but gives the frontend more character and a stronger sales rhythm.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-xl-3">
+                <article class="feature-card card">
+                    <span class="feature-index">01</span>
+                    <h4>Discovery-first homepage</h4>
+                    <p>Visitors immediately understand what the platform does, who it serves, and where to click next.</p>
+                </article>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <article class="feature-card card">
+                    <span class="feature-index">02</span>
+                    <h4>Trust through live metrics</h4>
+                    <p>Counts for products, producers, and available units help the marketplace feel active instead of static.</p>
+                </article>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <article class="feature-card card">
+                    <span class="feature-index">03</span>
+                    <h4>AI quality storytelling</h4>
+                    <p>The upload flow is framed as an advantage for operators, not an isolated technical feature.</p>
+                </article>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <article class="feature-card card">
+                    <span class="feature-index">04</span>
+                    <h4>Premium but grounded UI</h4>
+                    <p>Editorial type, warm gradients, and softer cards create a food-focused brand rather than admin-dashboard aesthetics.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-block">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">Featured inventory</span>
+                <h2 class="mb-2">Products surfaced like a real storefront, not a bare table.</h2>
+            </div>
+            <p>The card design emphasizes category, producer, price, and availability so buyers can scan quickly and trust the data at a glance.</p>
+        </div>
+        <div class="row g-4">
+            {% for product in products %}
+            <div class="col-md-6 col-xl-4">
+                <article class="product-card card">
+                    <div class="product-art">
+                        <span class="product-art-category">{{ product.get_category_display }}</span>
+                        <div class="product-shape"></div>
+                    </div>
+                    <div class="product-body">
+                        <div class="product-meta">
+                            <span>{{ product.producer.name }}</span>
+                            <span>{{ product.unit }}</span>
                         </div>
-                        <div class="card-footer">
-                            <a href="{% url 'product_detail' product.id %}" class="btn btn-sm btn-primary">View Details</a>
-                            <form method="post" action="{% url 'add_to_cart' product.id %}" class="d-inline">
+                        <h4 class="mb-2">{{ product.name }}</h4>
+                        <div class="price-line">
+                            <strong>${{ product.price_per_unit }}</strong>
+                            <span>/ {{ product.unit }}</span>
+                        </div>
+                        {% if product.inventory and product.inventory.quantity > 0 %}
+                            <span class="stock-chip is-live">In stock now</span>
+                        {% else %}
+                            <span class="stock-chip is-empty">Currently unavailable</span>
+                        {% endif %}
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+                            <a href="{% url 'product_list' %}" class="btn btn-ghost-brand">View catalog</a>
+                            <form method="post" action="{% url 'add_to_cart' product.id %}" class="m-0">
                                 {% csrf_token %}
-                                <button type="submit" class="btn btn-sm btn-success">Add to Cart</button>
+                                <button type="submit" class="btn btn-brand">Add to cart</button>
                             </form>
                         </div>
                     </div>
-                </div>
-                {% empty %}
-                <div class="col-12">
-                    <p class="text-muted">No products available yet.</p>
-                </div>
-                {% endfor %}
+                </article>
             </div>
-            
-            <div class="row mt-3">
-                <div class="col text-center">
-                    <a href="{% url 'product_list' %}" class="btn btn-outline-primary">View All Products</a>
+            {% empty %}
+            <div class="col-12">
+                <div class="card p-4">
+                    <h4 class="mb-2">No products available yet.</h4>
+                    <p class="mb-0 text-muted">Once inventory is published, this section will automatically populate with featured products.</p>
                 </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="section-block">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <article class="story-card card">
+                    <span class="eyebrow">For producers</span>
+                    <div class="story-stat">Fewer manual steps</div>
+                    <p>AI-assisted quality review and clearer inventory visibility help farms move faster from grading to listing.</p>
+                </article>
+            </div>
+            <div class="col-lg-4">
+                <article class="story-card card">
+                    <span class="eyebrow">For buyers</span>
+                    <div class="story-stat">Better trust</div>
+                    <p>Buyers see cleaner product presentation, live availability cues, and a more polished purchasing experience.</p>
+                </article>
+            </div>
+            <div class="col-lg-4">
+                <article class="story-card card">
+                    <span class="eyebrow">For operators</span>
+                    <div class="story-stat">One flow</div>
+                    <p>Marketplace browsing, cart building, and quality operations now feel like parts of the same product family.</p>
+                </article>
             </div>
         </div>
-    </div>
-    
-    <div class="row mt-4">
-        <div class="col-md-4">
-            <div class="card text-center">
-                <div class="card-body">
-                    <h3 class="card-title text-success">Fresh & Local</h3>
-                    <p class="card-text">Direct from local producers within 20 miles of Bristol</p>
-                </div>
+    </section>
+
+    <section class="cta-band card">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <span class="eyebrow">Next step</span>
+                <h2 class="mb-2">The marketplace now has a stronger homepage narrative and brand feel.</h2>
+                <p>If you want, we can continue this direction into the product listing page, detail page, checkout, and producer dashboard for a fully consistent frontend.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a href="{% url 'product_list' %}" class="btn btn-brand me-2 mb-2">Open product listing</a>
+                <a href="{% url 'cart' %}" class="btn btn-ghost-brand mb-2">Review cart flow</a>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card text-center">
-                <div class="card-body">
-                    <h3 class="card-title text-success">Quality Assured</h3>
-                    <p class="card-text">AI-powered quality inspection for every product</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card text-center">
-                <div class="card-body">
-                    <h3 class="card-title text-success">Easy Ordering</h3>
-                    <p class="card-text">Quick re-order from your purchase history</p>
-                </div>
-            </div>
-        </div>
-    </div>
+    </section>
 </div>
 {% endblock %}

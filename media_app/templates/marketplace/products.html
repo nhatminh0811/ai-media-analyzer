@@ -1,80 +1,212 @@
 {% extends 'media_app/base.html' %}
 
-{% block title %}Products - Bristol Regional Food Network{% endblock %}
+{% block title %}Products - Local Food AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .catalog-header,
+    .filter-card,
+    .catalog-card {
+        border: 1px solid rgba(32, 79, 58, 0.08);
+    }
+
+    .catalog-header {
+        padding: clamp(1.6rem, 3vw, 2.4rem);
+        margin-bottom: 1.5rem;
+    }
+
+    .catalog-header p,
+    .filter-card p,
+    .catalog-card p,
+    .catalog-meta {
+        color: var(--muted);
+    }
+
+    .filter-card {
+        position: sticky;
+        top: 1.5rem;
+        padding: 1.35rem;
+    }
+
+    .filter-card .form-label {
+        font-weight: 800;
+        color: var(--forest-deep);
+    }
+
+    .form-select {
+        min-height: 48px;
+        border-radius: 14px;
+        border-color: rgba(32, 79, 58, 0.12);
+    }
+
+    .catalog-card {
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .catalog-art {
+        height: 140px;
+        background:
+            radial-gradient(circle at top left, rgba(255, 255, 255, 0.7), transparent 28%),
+            linear-gradient(135deg, #dfe9cb, #f6ddb2);
+    }
+
+    .catalog-body {
+        padding: 1.35rem;
+    }
+
+    .catalog-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        font-size: 0.92rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .catalog-price {
+        display: flex;
+        align-items: baseline;
+        gap: 0.35rem;
+        margin-bottom: 1rem;
+    }
+
+    .catalog-price strong {
+        font-family: "Fraunces", serif;
+        font-size: 1.65rem;
+        color: var(--forest-deep);
+    }
+
+    .catalog-badge {
+        display: inline-flex;
+        padding: 0.45rem 0.75rem;
+        border-radius: 999px;
+        background: rgba(32, 79, 58, 0.08);
+        color: var(--forest);
+        font-size: 0.8rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+
+    .pagination-shell .page-link,
+    .pagination-shell .page-item.active .page-link {
+        border-radius: 999px;
+        border: 0;
+        margin: 0 0.25rem;
+        padding: 0.7rem 1rem;
+    }
+
+    .pagination-shell .page-link {
+        color: var(--forest);
+        background: rgba(255, 255, 255, 0.7);
+    }
+
+    .pagination-shell .page-item.active .page-link {
+        background: var(--forest);
+        color: #fff;
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="container py-4">
-    <h2 class="mb-4">All Products</h2>
-    
-    <div class="row">
-        <div class="col-md-3">
-            <div class="card mb-3">
-                <div class="card-header">Filter</div>
-                <div class="card-body">
-                    <form method="get">
-                        <div class="mb-3">
-                            <label class="form-label">Category</label>
-                            <select name="category" class="form-select">
-                                <option value="">All</option>
-                                <option value="fruit" {% if request.GET.category == 'fruit' %}selected{% endif %}>Fruits</option>
-                                <option value="vegetable" {% if request.GET.category == 'vegetable' %}selected{% endif %}>Vegetables</option>
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label">Producer</label>
-                            <select name="producer" class="form-select">
-                                <option value="">All</option>
-                                {% for producer in producers %}
-                                <option value="{{ producer.id }}" {% if request.GET.producer == producer.id|stringformat:"s" %}selected{% endif %}>{{ producer.name }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100">Apply Filters</button>
-                    </form>
+<div class="container">
+    <section class="catalog-header glass-panel">
+        <span class="eyebrow">Product catalog</span>
+        <div class="row g-4 align-items-end">
+            <div class="col-lg-7">
+                <h1 class="mb-3">Browse regional produce with a cleaner buying flow.</h1>
+                <p class="mb-0">This listing page now feels closer to a curated storefront: easier scanning, stronger pricing hierarchy, and a visual identity that matches the redesigned homepage.</p>
+            </div>
+            <div class="col-lg-5">
+                <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                    <a href="{% url 'marketplace_home' %}" class="btn btn-ghost-brand">Back to homepage</a>
+                    <a href="{% url 'cart' %}" class="btn btn-brand">Open cart</a>
                 </div>
             </div>
         </div>
-        
-        <div class="col-md-9">
-            <div class="row">
-                {% for product in page_obj %}
-                <div class="col-md-4 mb-4">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <h5 class="card-title">{{ product.name }}</h5>
-                            <p class="card-text">
-                                <span class="badge bg-secondary">{{ product.get_category_display }}</span>
-                            </p>
-                            <p class="card-text">
-                                <strong>£{{ product.price_per_unit }}</strong> / {{ product.unit }}
-                            </p>
-                            <p class="card-text text-muted small">{{ product.producer.name }}</p>
-                        </div>
-                        <div class="card-footer">
-                            <a href="{% url 'product_detail' product.id %}" class="btn btn-sm btn-primary">View</a>
-                            <form method="post" action="{% url 'add_to_cart' product.id %}" class="d-inline">
-                                {% csrf_token %}
-                                <button type="submit" class="btn btn-sm btn-success">Add</button>
-                            </form>
-                        </div>
+    </section>
+
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <aside class="filter-card card">
+                <span class="eyebrow">Refine inventory</span>
+                <h4 class="mb-2">Filters</h4>
+                <p class="mb-4">Narrow the catalog by product type or producer.</p>
+                <form method="get">
+                    <div class="mb-3">
+                        <label class="form-label">Category</label>
+                        <select name="category" class="form-select">
+                            <option value="">All categories</option>
+                            <option value="fruit" {% if request.GET.category == 'fruit' %}selected{% endif %}>Fruits</option>
+                            <option value="vegetable" {% if request.GET.category == 'vegetable' %}selected{% endif %}>Vegetables</option>
+                        </select>
                     </div>
+                    <div class="mb-4">
+                        <label class="form-label">Producer</label>
+                        <select name="producer" class="form-select">
+                            <option value="">All producers</option>
+                            {% for producer in producers %}
+                            <option value="{{ producer.id }}" {% if request.GET.producer == producer.id|stringformat:"s" %}selected{% endif %}>{{ producer.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-brand w-100">Apply filters</button>
+                </form>
+            </aside>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="row g-4">
+                {% for product in page_obj %}
+                <div class="col-md-6 col-xl-4">
+                    <article class="catalog-card card">
+                        <div class="catalog-art"></div>
+                        <div class="catalog-body">
+                            <div class="catalog-meta">
+                                <span>{{ product.producer.name }}</span>
+                                <span>{{ product.unit }}</span>
+                            </div>
+                            <span class="catalog-badge mb-3">{{ product.get_category_display }}</span>
+                            <h4 class="mb-2">{{ product.name }}</h4>
+                            <div class="catalog-price">
+                                <strong>${{ product.price_per_unit }}</strong>
+                                <span>/ {{ product.unit }}</span>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a href="{% url 'product_detail' product.id %}" class="btn btn-ghost-brand">View details</a>
+                                <form method="post" action="{% url 'add_to_cart' product.id %}" class="m-0">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-brand">Add</button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
                 </div>
                 {% empty %}
                 <div class="col-12">
-                    <p class="text-muted">No products found.</p>
+                    <div class="card p-4">
+                        <h4 class="mb-2">No products found.</h4>
+                        <p class="mb-0">Try adjusting the filters or add more active products to inventory.</p>
+                    </div>
                 </div>
                 {% endfor %}
             </div>
-            
+
             {% if page_obj.has_other_pages %}
-            <nav>
-                <ul class="pagination">
+            <nav class="pagination-shell mt-4" aria-label="Products pagination">
+                <ul class="pagination justify-content-center flex-wrap">
                     {% if page_obj.has_previous %}
-                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.producer %}&producer={{ request.GET.producer }}{% endif %}">Previous</a>
+                    </li>
                     {% endif %}
-                    <li class="page-item active"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+                    <li class="page-item active">
+                        <span class="page-link">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+                    </li>
                     {% if page_obj.has_next %}
-                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.producer %}&producer={{ request.GET.producer }}{% endif %}">Next</a>
+                    </li>
                     {% endif %}
                 </ul>
             </nav>

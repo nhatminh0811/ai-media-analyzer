@@ -119,10 +119,18 @@ def health_check(request):
 def marketplace_home(request):
     products = Product.objects.filter(is_active=True).select_related('producer', 'inventory')[:20]
     categories = ProductCategory.objects.all()
+    producer_count = Producer.objects.filter(is_active=True).count()
+    product_count = Product.objects.filter(is_active=True).count()
+    available_units = (
+        Inventory.objects.filter(product__is_active=True).aggregate(total=Sum('quantity')).get('total') or 0
+    )
     
     return render(request, 'marketplace/home.html', {
         'products': products,
-        'categories': categories
+        'categories': categories,
+        'producer_count': producer_count,
+        'product_count': product_count,
+        'available_units': available_units,
     })
 
 
