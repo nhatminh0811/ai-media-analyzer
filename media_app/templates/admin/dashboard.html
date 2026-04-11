@@ -1,0 +1,207 @@
+{% extends 'media_app/base.html' %}
+
+{% block title %}Admin Dashboard - Bristol Regional Food Network{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chart-container {
+        position: relative;
+        height: 300px;
+    }
+    .stat-card {
+        transition: transform 0.2s;
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4">Admin Dashboard</h2>
+    
+    <div class="row mb-4">
+        <div class="col-md-2">
+            <div class="card stat-card text-center">
+                <div class="card-body">
+                    <h3 class="text-primary">{{ total_producers }}</h3>
+                    <p class="card-text small">Producers</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card stat-card text-center">
+                <div class="card-body">
+                    <h3 class="text-success">{{ total_products }}</h3>
+                    <p class="card-text small">Products</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card stat-card text-center">
+                <div class="card-body">
+                    <h3 class="text-info">{{ total_customers }}</h3>
+                    <p class="card-text small">Customers</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card stat-card text-center">
+                <div class="card-body">
+                    <h3 class="text-warning">{{ total_orders }}</h3>
+                    <p class="card-text small">Orders</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card stat-card text-center">
+                <div class="card-body">
+                    <h3 class="text-danger">{{ pending_orders }}</h3>
+                    <p class="card-text small">Pending</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card stat-card text-center">
+                <div class="card-body">
+                    {% if accuracy %}
+                        <h3 class="text-success">{{ accuracy|floatformat:1 }}%</h3>
+                    {% else %}
+                        <h3 class="text-muted">N/A</h3>
+                    {% endif %}
+                    <p class="card-text small">Model Accuracy</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">Quality Grade Distribution</div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="gradeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">Recent Orders</div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in recent_orders %}
+                            <tr>
+                                <td>#{{ order.id }}</td>
+                                <td>{{ order.customer.name }}</td>
+                                <td>£{{ order.total_amount }}</td>
+                                <td>
+                                    {% if order.status == 'pending' %}
+                                        <span class="badge bg-warning">Pending</span>
+                                    {% elif order.status == 'confirmed' %}
+                                        <span class="badge bg-info">Confirmed</span>
+                                    {% elif order.status == 'delivered' %}
+                                        <span class="badge bg-success">Delivered</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ order.status }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4">No orders yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">Recent Interactions</div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Type</th>
+                                <th>Metadata</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in recent_interactions %}
+                            <tr>
+                                <td>{{ log.user.username|default:"Anonymous" }}</td>
+                                <td>
+                                    {% if log.interaction_type == 'upload' %}
+                                        <span class="badge bg-primary">Upload</span>
+                                    {% elif log.interaction_type == 'predict' %}
+                                        <span class="badge bg-success">Prediction</span>
+                                    {% elif log.interaction_type == 'order' %}
+                                        <span class="badge bg-info">Order</span>
+                                    {% elif log.interaction_type == 'override' %}
+                                        <span class="badge bg-warning">Override</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ log.interaction_type }}</span>
+                                    {% endif %}
+                                </td>
+                                <td><small>{{ log.metadata }}</small></td>
+                                <td>{{ log.created_at }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4">No interactions yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const gradeData = {{ grade_dist|safe }};
+const labels = gradeData.map(g => 'Grade ' + g.overall_grade);
+const data = gradeData.map(g => g.count);
+
+const ctx = document.getElementById('gradeChart').getContext('2d');
+new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+        labels: labels,
+        datasets: [{
+            data: data,
+            backgroundColor: ['#28a745', '#ffc107', '#dc3545'],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

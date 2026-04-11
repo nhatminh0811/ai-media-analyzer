@@ -1,0 +1,123 @@
+{% extends 'media_app/base.html' %}
+
+{% block title %}Producer Dashboard - Bristol Regional Food Network{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4">Producer Dashboard: {{ producer.name }}</h2>
+    
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-primary">{{ products.count }}</h3>
+                    <p class="card-text">Total Products</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-warning">{{ low_stock|length }}</h3>
+                    <p class="card-text">Low Stock Items</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-info">{{ quality_scores.count }}</h3>
+                    <p class="card-text">Quality Assessments</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">Your Products</div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Stock</th>
+                                <th>Price</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in products %}
+                            <tr>
+                                <td>{{ product.name }}</td>
+                                <td>
+                                    {% if product.inventory %}
+                                        {% if product.inventory.is_low_stock %}
+                                            <span class="badge bg-warning">{{ product.inventory.quantity }}</span>
+                                        {% else %}
+                                            <span class="badge bg-success">{{ product.inventory.quantity }}</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="badge bg-secondary">N/A</span>
+                                    {% endif %}
+                                </td>
+                                <td>£{{ product.price_per_unit }}</td>
+                                <td>
+                                    {% if product.inventory %}
+                                    <a href="{% url 'assess_quality' product.inventory.id %}" class="btn btn-sm btn-outline-primary">Assess Quality</a>
+                                    <a href="{% url 'demand_forecast' product.id %}" class="btn btn-sm btn-outline-info">Forecast</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">Recent Quality Assessments</div>
+                <div class="card-body">
+                    {% if quality_scores %}
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Grade</th>
+                                <th>Color</th>
+                                <th>Size</th>
+                                <th>Ripeness</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for qs in quality_scores %}
+                            <tr>
+                                <td>{{ qs.inventory.product.name }}</td>
+                                <td>
+                                    {% if qs.overall_grade == 'A' %}
+                                        <span class="badge bg-success">A</span>
+                                    {% elif qs.overall_grade == 'B' %}
+                                        <span class="badge bg-warning">B</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">C</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ qs.color_score }}%</td>
+                                <td>{{ qs.size_score }}%</td>
+                                <td>{{ qs.ripeness_score }}%</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p class="text-muted">No quality assessments yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
